@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PriorityPing — Project Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --dim: #3a3a4a;
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.12);
+    --green-glow: rgba(34,197,94,0.25);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.12);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251,191,36,0.12);
+    --coral: #f87171;
+    --coral-dim: rgba(248,113,113,0.12);
+    --teal: #2dd4bf;
+    --teal-dim: rgba(45,212,191,0.12);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── GRID NOISE BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    z-index: 1;
+    padding: 60px 60px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .logo-area { flex: 1; min-width: 240px; }
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--green-dim);
+    border: 1px solid rgba(34,197,94,0.3);
+    border-radius: 4px;
+    padding: 4px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: .08em;
+    margin-bottom: 20px;
+  }
+  .logo-badge::before { content: '●'; font-size: 8px; }
+  h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: #fff;
+  }
+  h1 span { color: var(--green); }
+  .tagline {
+    margin-top: 14px;
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 440px;
+    line-height: 1.65;
+  }
+  .header-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 200px;
+  }
+  .hstat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+  }
+  .hstat-label { font-size: 12px; color: var(--muted); }
+  .hstat-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: var(--text); }
+
+  /* ── NAV ── */
+  nav {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 0;
+    padding: 0 60px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color .2s, border-color .2s;
+    letter-spacing: .02em;
+  }
+  nav a:hover { color: var(--text); }
+  nav a.active { color: var(--green); border-bottom-color: var(--green); }
+  .nav-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 60px 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 80px;
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .section-head h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+    letter-spacing: .1em;
+  }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── OVERVIEW GRID ── */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .overview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .overview-card:hover { border-color: var(--border2); }
+  .overview-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .ov-green::before { background: var(--green); }
+  .ov-purple::before { background: var(--purple); }
+  .ov-amber::before { background: var(--amber); }
+  .ov-teal::before { background: var(--teal); }
+  .ov-coral::before { background: var(--coral); }
+  .ov-blue::before { background: var(--blue); }
+  .ov-icon { font-size: 24px; margin-bottom: 12px; }
+  .ov-title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .ov-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* ── ARCHITECTURE FLOW ── */
+  .arch-flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .arch-layer {
+    flex: 1;
+    min-width: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .arch-sep {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    color: var(--dim);
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 28px;
+  }
+  .arch-layer-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+    letter-spacing: .1em;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .arch-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    transition: border-color .2s, background .2s;
+    cursor: default;
+  }
+  .arch-box:hover { background: var(--surface2); border-color: var(--border2); }
+  .arch-box .ab-sub { font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 3px; }
+  .arch-box.ab-green { border-left: 3px solid var(--green); }
+  .arch-box.ab-purple { border-left: 3px solid var(--purple); }
+  .arch-box.ab-amber { border-left: 3px solid var(--amber); }
+  .arch-box.ab-teal { border-left: 3px solid var(--teal); }
+  .arch-box.ab-coral { border-left: 3px solid var(--coral); }
+  .arch-box.ab-blue { border-left: 3px solid var(--blue); }
+
+  /* ── MVC TABLE ── */
+  .mvc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .mvc-col-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-radius: 10px 10px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    border: 1px solid transparent;
+    border-bottom: none;
+  }
+  .mvc-col-head.m { background: var(--coral-dim); border-color: rgba(248,113,113,0.2); color: var(--coral); }
+  .mvc-col-head.v { background: var(--purple-dim); border-color: rgba(167,139,250,0.2); color: var(--purple); }
+  .mvc-col-head.c { background: var(--teal-dim); border-color: rgba(45,212,191,0.2); color: var(--teal); }
+  .mvc-items {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+  }
+  .mvc-item {
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .mvc-item:last-child { border-bottom: none; }
+  .mvc-item-name { font-family: 'JetBrains Mono', monospace; font-weight: 500; color: var(--text); font-size: 12px; }
+  .mvc-item-desc { color: var(--muted); font-size: 11px; }
+
+  /* ── FILE TREE ── */
+  .file-tree {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .tree-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .tree-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .tree-body { padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 2; }
+  .t-dir { color: var(--blue); font-weight: 500; }
+  .t-file { color: var(--text); }
+  .t-file.t-model { color: var(--coral); }
+  .t-file.t-ctrl { color: var(--teal); }
+  .t-file.t-view { color: var(--purple); }
+  .t-file.t-svc { color: var(--amber); }
+  .t-file.t-cfg { color: var(--muted); }
+  .t-indent1 { padding-left: 20px; }
+  .t-indent2 { padding-left: 40px; }
+  .t-indent3 { padding-left: 60px; }
+  .t-comment { color: var(--dim); font-size: 11px; margin-left: 12px; }
+
+  /* ── PHASE TIMELINE ── */
+  .phase-list { display: flex; flex-direction: column; gap: 0; }
+  .phase-item {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 0;
+    position: relative;
+  }
+  .phase-item:not(:last-child) .phase-line { border-bottom: 1px solid var(--border); }
+  .phase-left {
+    padding: 20px 24px 20px 0;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .phase-week {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .phase-num {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--surface2);
+    line-height: 1;
+    -webkit-text-stroke: 1px var(--dim);
+  }
+  .phase-right { padding: 20px 0 20px 28px; }
+  .phase-title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .phase-tasks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ptask {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--surface);
+  }
+  .phase-dot {
+    position: absolute;
+    left: 140px;
+    top: 24px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transform: translateX(-4px);
+    border: 1px solid var(--border);
+  }
+  .pdot-green { background: var(--green); border-color: var(--green); }
+  .pdot-purple { background: var(--purple); border-color: var(--purple); }
+  .pdot-amber { background: var(--amber); border-color: var(--amber); }
+  .pdot-teal { background: var(--teal); border-color: var(--teal); }
+  .pdot-coral { background: var(--coral); border-color: var(--coral); }
+  .pdot-blue { background: var(--blue); border-color: var(--blue); }
+
+  /* ── TECH STACK ── */
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .stack-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color .2s;
+  }
+  .stack-card:hover { border-color: var(--border2); }
+  .stack-cat { font-size: 10px; font-weight: 600; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+  .stack-items { display: flex; flex-direction: column; gap: 5px; }
+  .stack-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .stack-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .stack-name { color: var(--text); font-weight: 500; }
+  .stack-note { font-size: 10px; color: var(--muted); margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+
+  /* ── AI WORKFLOW ── */
+  .ai-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .ai-step {
+    padding: 20px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .ai-step:last-child { border-right: none; }
+  .ai-step-n {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+    margin-bottom: 8px;
+  }
+  .ai-step-title { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .ai-step-desc { font-size: 11px; color: var(--muted); line-height: 1.6; }
+  .ai-step-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .ai-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1px solid rgba(34,197,94,0.2);
+  }
+
+  /* ── API ENDPOINTS ── */
+  .api-list { display: flex; flex-direction: column; gap: 8px; }
+  .api-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    transition: border-color .2s;
+  }
+  .api-row:hover { border-color: var(--border2); }
+  .api-method {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    min-width: 48px;
+    text-align: center;
+  }
+  .m-post { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+  .m-get { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(96,165,250,0.25); }
+  .m-put { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(251,191,36,0.25); }
+  .m-del { background: var(--coral-dim); color: var(--coral); border: 1px solid rgba(248,113,113,0.25); }
+  .api-path { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text); flex: 1; }
+  .api-desc { font-size: 12px; color: var(--muted); text-align: right; }
+  .api-service { font-size: 11px; color: var(--dim); font-family: 'JetBrains Mono', monospace; min-width: 90px; text-align: right; }
+
+  /* ── DB SCHEMA ── */
+  .schema-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .schema-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .schema-head {
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .schema-head .coll-badge {
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 400;
+    margin-left: auto;
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1px solid rgba(34,197,94,0.2);
+  }
+  .schema-fields { padding: 8px 0; }
+  .schema-field {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px 16px;
+    font-size: 11px;
+    border-bottom: 1px solid var(--border);
+  }
+  .schema-field:last-child { border-bottom: none; }
+  .sf-name { font-family: 'JetBrains Mono', monospace; color: var(--text); min-width: 100px; }
+  .sf-type { color: var(--purple); font-family: 'JetBrains Mono', monospace; }
+  .sf-note { color: var(--dim); font-size: 10px; margin-left: auto; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 30px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-left { font-size: 13px; color: var(--muted); }
+  .footer-left strong { color: var(--green); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  @media(max-width: 700px) {
+    header, nav, main, footer { padding-left: 20px; padding-right: 20px; }
+    .mvc-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 32px; }
+    .arch-flow { flex-direction: column; }
+    .arch-sep { transform: rotate(90deg); align-self: flex-start; margin-top: 0; }
+    .phase-item { grid-template-columns: 80px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-area">
+    <div class="logo-badge">PROJECT BLUEPRINT — MVC</div>
+    <h1>Priority<span>Ping</span></h1>
+    <p class="tagline">AI-powered WhatsApp message filtering system. Full implementation plan — architecture, MVC structure, file tree, API, DB schema, and dev timeline.</p>
+  </div>
+  <div class="header-stats">
+    <div class="hstat"><span class="hstat-label">Architecture</span><span class="hstat-val">MVC × 3 services</span></div>
+    <div class="hstat"><span class="hstat-label">Frontend</span><span class="hstat-val">React Native</span></div>
+    <div class="hstat"><span class="hstat-label">Backend</span><span class="hstat-val">FastAPI (Python)</span></div>
+    <div class="hstat"><span class="hstat-label">WA Service</span><span class="hstat-val">Node.js + Baileys</span></div>
+    <div class="hstat"><span class="hstat-label">Database</span><span class="hstat-val">MongoDB</span></div>
+    <div class="hstat"><span class="hstat-label">AI</span><span class="hstat-val">OpenAI + LangChain</span></div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <a href="#overview" class="active"><span class="nav-dot" style="background:var(--green)"></span>Overview</a>
+  <a href="#architecture"><span class="nav-dot" style="background:var(--purple)"></span>Architecture</a>
+  <a href="#mvc"><span class="nav-dot" style="background:var(--teal)"></span>MVC Structure</a>
+  <a href="#filetree"><span class="nav-dot" style="background:var(--blue)"></span>File Tree</a>
+  <a href="#ai"><span class="nav-dot" style="background:var(--amber)"></span>AI Workflow</a>
+  <a href="#api"><span class="nav-dot" style="background:var(--coral)"></span>API Endpoints</a>
+  <a href="#db"><span class="nav-dot" style="background:var(--purple)"></span>DB Schema</a>
+  <a href="#stack"><span class="nav-dot" style="background:var(--teal)"></span>Tech Stack</a>
+  <a href="#phases"><span class="nav-dot" style="background:var(--green)"></span>Dev Timeline</a>
+</nav>
+
+<main>
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <h2>What PriorityPing does</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="overview-grid">
+      <div class="overview-card ov-green">
+        <div class="ov-icon">📡</div>
+        <div class="ov-title">WhatsApp connection</div>
+        <div class="ov-desc">Connects to WA via QR code scan using Baileys library. Listens to selected group chats in real time.</div>
+      </div>
+      <div class="overview-card ov-purple">
+        <div class="ov-icon">🧠</div>
+        <div class="ov-title">AI classification</div>
+        <div class="ov-desc">Every message is sent to OpenAI API. Classified by priority, category, urgency score, and deadline detection.</div>
+      </div>
+      <div class="overview-card ov-amber">
+        <div class="ov-icon">🔎</div>
+        <div class="ov-title">Smart filtering</div>
+        <div class="ov-desc">Spam, memes, greetings, and casual messages are suppressed. Only Assignment, Exam, Meeting, Urgent items surface.</div>
+      </div>
+      <div class="overview-card ov-teal">
+        <div class="ov-icon">📋</div>
+        <div class="ov-title">Important feed</div>
+        <div class="ov-desc">Dashboard shows only high-priority messages with badges, category labels, and deadline flags.</div>
+      </div>
+      <div class="overview-card ov-coral">
+        <div class="ov-icon">✍️</div>
+        <div class="ov-title">AI summaries</div>
+        <div class="ov-desc">Daily digest: "3 important updates today — DBMS due tomorrow, AI lecture canceled, seminar rescheduled."</div>
+      </div>
+      <div class="overview-card ov-blue">
+        <div class="ov-icon">⚙️</div>
+        <div class="ov-title">Personalization</div>
+        <div class="ov-desc">Users choose which categories matter — assignments, exams, placements, fees, events. AI adapts to preferences.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <h2>System architecture</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="arch-flow">
+      <div class="arch-layer">
+        <div class="arch-layer-label">WhatsApp</div>
+        <div class="arch-box ab-green">Baileys Socket<div class="ab-sub">WA Web protocol</div></div>
+        <div class="arch-box ab-green">QR Auth<div class="ab-sub">useMultiFileAuthState</div></div>
+        <div class="arch-box ab-green">Group Listener<div class="ab-sub">messages.upsert event</div></div>
+      </div>
+      <div class="arch-sep">→</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">WA Service (Node)</div>
+        <div class="arch-box ab-teal">WASessionController<div class="ab-sub">manages socket</div></div>
+        <div class="arch-box ab-teal">GroupSyncController<div class="ab-sub">sync group list</div></div>
+        <div class="arch-box ab-teal">Express :3001<div class="ab-sub">POST /ingest → FastAPI</div></div>
+      </div>
+      <div class="arch-sep">→</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">Backend (FastAPI)</div>
+        <div class="arch-box ab-purple">MessageController<div class="ab-sub">ingest + fetch feed</div></div>
+        <div class="arch-box ab-purple">AIController<div class="ab-sub">classify + summarize</div></div>
+        <div class="arch-box ab-purple">UserController<div class="ab-sub">auth + prefs</div></div>
+      </div>
+      <div class="arch-sep">→</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">AI Layer</div>
+        <div class="arch-box ab-amber">OpenAI gpt-4o-mini<div class="ab-sub">classification</div></div>
+        <div class="arch-box ab-amber">OpenAI gpt-4o<div class="ab-sub">daily summaries</div></div>
+        <div class="arch-box ab-amber">Keyword pre-filter<div class="ab-sub">saves API tokens</div></div>
+      </div>
+      <div class="arch-sep">→</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">Data</div>
+        <div class="arch-box ab-coral">MongoDB<div class="ab-sub">messages, users</div></div>
+        <div class="arch-box ab-coral">Motor (async)<div class="ab-sub">async ODM driver</div></div>
+        <div class="arch-box ab-coral">Beanie ODM<div class="ab-sub">document models</div></div>
+      </div>
+      <div class="arch-sep">→</div>
+      <div class="arch-layer">
+        <div class="arch-layer-label">Frontend (RN)</div>
+        <div class="arch-box ab-blue">DashboardScreen<div class="ab-sub">important feed</div></div>
+        <div class="arch-box ab-blue">AuthScreen<div class="ab-sub">QR scan UI</div></div>
+        <div class="arch-box ab-blue">PreferencesScreen<div class="ab-sub">category toggles</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MVC -->
+  <section id="mvc">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <h2>MVC breakdown</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="mvc-grid">
+      <div>
+        <div class="mvc-col-head m">MODEL — Data layer</div>
+        <div class="mvc-items">
+          <div class="mvc-item"><span class="mvc-item-name">Message</span><span class="mvc-item-desc">group_id, sender, text, timestamp, is_processed</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">Classification</span><span class="mvc-item-desc">message_id, priority, category, urgency_score, deadline_detected</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">User</span><span class="mvc-item-desc">phone, preferences{}, synced_groups[]</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">Summary</span><span class="mvc-item-desc">user_id, date, items[], generated_at</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">Session (WA)</span><span class="mvc-item-desc">auth state, qr string, connection status</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="mvc-col-head v">VIEW — UI layer</div>
+        <div class="mvc-items">
+          <div class="mvc-item"><span class="mvc-item-name">SplashScreen</span><span class="mvc-item-desc">Token check → redirect to auth or dashboard</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">AuthScreen</span><span class="mvc-item-desc">QR code render, WA connection polling</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">GroupSelectScreen</span><span class="mvc-item-desc">Multi-select groups to monitor</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">DashboardScreen</span><span class="mvc-item-desc">SummaryBanner + MessageCard FlatList</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">PreferencesScreen</span><span class="mvc-item-desc">Toggle category filters, group sync</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">NotificationScreen</span><span class="mvc-item-desc">Push alert history log</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="mvc-col-head c">CONTROLLER — Logic layer</div>
+        <div class="mvc-items">
+          <div class="mvc-item"><span class="mvc-item-name">MessageController</span><span class="mvc-item-desc">POST /ingest, GET /important, background classify task</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">AIController</span><span class="mvc-item-desc">GET /summary, trigger daily digest, batch reprocess</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">UserController</span><span class="mvc-item-desc">POST /register, PUT /preferences, GET /profile</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">WASessionController</span><span class="mvc-item-desc">GET /qr, POST /connect, manage Baileys socket</span></div>
+          <div class="mvc-item"><span class="mvc-item-name">GroupSyncController</span><span class="mvc-item-desc">GET /groups, POST /sync-groups, save selection</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILE TREE -->
+  <section id="filetree">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <h2>Full file tree</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="file-tree">
+      <div class="tree-header">
+        <div class="tree-dot" style="background:#f87171"></div>
+        <div class="tree-dot" style="background:#fbbf24"></div>
+        <div class="tree-dot" style="background:#22c55e"></div>
+        <span style="margin-left:8px">priorityping/</span>
+      </div>
+      <div class="tree-body">
+        <div class="t-dir">📁 frontend/ <span style="color:var(--dim);font-size:11px">— React Native app (View)</span></div>
+        <div class="t-indent1 t-dir">📁 src/</div>
+        <div class="t-indent2 t-dir">📁 screens/</div>
+        <div class="t-indent3 t-file t-view">SplashScreen.tsx<span class="t-comment">token check → redirect</span></div>
+        <div class="t-indent3 t-file t-view">AuthScreen.tsx<span class="t-comment">QR scan, WA login</span></div>
+        <div class="t-indent3 t-file t-view">GroupSelectScreen.tsx<span class="t-comment">pick groups to monitor</span></div>
+        <div class="t-indent3 t-file t-view">DashboardScreen.tsx<span class="t-comment">main feed + summary</span></div>
+        <div class="t-indent3 t-file t-view">PreferencesScreen.tsx<span class="t-comment">category toggles</span></div>
+        <div class="t-indent3 t-file t-view">NotificationsScreen.tsx<span class="t-comment">alert history</span></div>
+        <div class="t-indent2 t-dir">📁 components/</div>
+        <div class="t-indent3 t-file">MessageCard.tsx<span class="t-comment">priority badge, category, deadline flag</span></div>
+        <div class="t-indent3 t-file">SummaryBanner.tsx<span class="t-comment">daily AI digest strip</span></div>
+        <div class="t-indent3 t-file">FilterBar.tsx<span class="t-comment">All / High / Medium tabs</span></div>
+        <div class="t-indent3 t-file">GroupRow.tsx<span class="t-comment">toggle row for group select</span></div>
+        <div class="t-indent2 t-dir">📁 services/</div>
+        <div class="t-indent3 t-file t-svc">api.ts<span class="t-comment">axios wrappers for all endpoints</span></div>
+        <div class="t-indent3 t-file t-svc">notifications.ts<span class="t-comment">Expo Push token register</span></div>
+        <div class="t-indent2 t-dir">📁 store/</div>
+        <div class="t-indent3 t-file t-cfg">userStore.ts<span class="t-comment">Zustand — user, prefs, groups</span></div>
+        <div class="t-indent3 t-file t-cfg">messageStore.ts<span class="t-comment">Zustand — feed, filter state</span></div>
+        <div class="t-indent2 t-dir">📁 navigation/</div>
+        <div class="t-indent3 t-file t-cfg">AppNavigator.tsx<span class="t-comment">React Navigation stack</span></div>
+        <div class="t-indent1 t-file t-cfg">app.json</div>
+        <div class="t-indent1 t-file t-cfg">package.json</div>
+
+        <div style="margin-top:12px" class="t-dir">📁 backend/ <span style="color:var(--dim);font-size:11px">— FastAPI (Controller + Model)</span></div>
+        <div class="t-indent1 t-dir">📁 app/</div>
+        <div class="t-indent2 t-dir">📁 models/</div>
+        <div class="t-indent3 t-file t-model">message.py<span class="t-comment">Message, Classification Beanie docs</span></div>
+        <div class="t-indent3 t-file t-model">user.py<span class="t-comment">User, Summary Beanie docs</span></div>
+        <div class="t-indent2 t-dir">📁 controllers/</div>
+        <div class="t-indent3 t-file t-ctrl">message_controller.py<span class="t-comment">/api/messages/* routes</span></div>
+        <div class="t-indent3 t-file t-ctrl">ai_controller.py<span class="t-comment">/api/ai/* routes</span></div>
+        <div class="t-indent3 t-file t-ctrl">user_controller.py<span class="t-comment">/api/users/* routes</span></div>
+        <div class="t-indent2 t-dir">📁 services/</div>
+        <div class="t-indent3 t-file t-svc">ai_service.py<span class="t-comment">classify_message(), summarize_updates()</span></div>
+        <div class="t-indent3 t-file t-svc">keyword_service.py<span class="t-comment">pre-filter before OpenAI call</span></div>
+        <div class="t-indent3 t-file t-svc">notification_service.py<span class="t-comment">FCM push trigger</span></div>
+        <div class="t-indent3 t-file t-svc">scheduler.py<span class="t-comment">APScheduler — daily summary job</span></div>
+        <div class="t-indent2 t-file t-cfg">database.py<span class="t-comment">Motor + Beanie init</span></div>
+        <div class="t-indent2 t-file t-cfg">main.py<span class="t-comment">FastAPI app, routers, startup</span></div>
+        <div class="t-indent1 t-file t-cfg">requirements.txt</div>
+        <div class="t-indent1 t-file t-cfg">.env<span class="t-comment">OPENAI_KEY, MONGO_URI, FCM_KEY</span></div>
+
+        <div style="margin-top:12px" class="t-dir">📁 whatsapp-service/ <span style="color:var(--dim);font-size:11px">— Node.js + Baileys</span></div>
+        <div class="t-indent1 t-dir">📁 src/</div>
+        <div class="t-indent2 t-dir">📁 controllers/</div>
+        <div class="t-indent3 t-file t-ctrl">WASessionController.js<span class="t-comment">socket lifecycle, QR emit</span></div>
+        <div class="t-indent3 t-file t-ctrl">GroupSyncController.js<span class="t-comment">list & sync WA groups</span></div>
+        <div class="t-indent2 t-dir">📁 models/</div>
+        <div class="t-indent3 t-file t-model">Session.js<span class="t-comment">auth state schema</span></div>
+        <div class="t-indent3 t-file t-model">RawMessage.js<span class="t-comment">raw WA message shape</span></div>
+        <div class="t-indent2 t-file t-cfg">index.js<span class="t-comment">Express :3001 + Baileys socket</span></div>
+        <div class="t-indent1 t-dir">📁 auth_info/<span style="color:var(--dim);font-size:11px"> — Baileys session files (gitignore)</span></div>
+        <div class="t-indent1 t-file t-cfg">package.json</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI WORKFLOW -->
+  <section id="ai">
+    <div class="section-head">
+      <span class="section-num">05</span>
+      <h2>AI classification workflow</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="ai-steps">
+      <div class="ai-step">
+        <div class="ai-step-n">STEP 01</div>
+        <div class="ai-step-title">Message arrives</div>
+        <div class="ai-step-desc">Baileys fires messages.upsert. Only group messages (remoteJid ends @g.us) and non-self messages pass through.</div>
+        <div class="ai-step-tags"><span class="ai-tag">Baileys</span><span class="ai-tag">Node.js</span></div>
+      </div>
+      <div class="ai-step">
+        <div class="ai-step-n">STEP 02</div>
+        <div class="ai-step-title">Ingest & store</div>
+        <div class="ai-step-desc">POST /api/messages/ingest saves the raw message to MongoDB. Returns immediately — background task does classification.</div>
+        <div class="ai-step-tags"><span class="ai-tag">FastAPI</span><span class="ai-tag">BackgroundTasks</span></div>
+      </div>
+      <div class="ai-step">
+        <div class="ai-step-n">STEP 03</div>
+        <div class="ai-step-title">Keyword pre-filter</div>
+        <div class="ai-step-desc">Quick check: short texts, meme patterns, "good morning", emoji-only → mark low priority and skip OpenAI. Saves ~60% of API calls.</div>
+        <div class="ai-step-tags"><span class="ai-tag">keyword_service</span></div>
+      </div>
+      <div class="ai-step">
+        <div class="ai-step-n">STEP 04</div>
+        <div class="ai-step-title">OpenAI classify</div>
+        <div class="ai-step-desc">gpt-4o-mini receives the text with a strict JSON-only prompt. Returns priority, category, urgency_score, deadline_detected, action_required.</div>
+        <div class="ai-step-tags"><span class="ai-tag">gpt-4o-mini</span><span class="ai-tag">JSON mode</span></div>
+      </div>
+      <div class="ai-step">
+        <div class="ai-step-n">STEP 05</div>
+        <div class="ai-step-title">Store & notify</div>
+        <div class="ai-step-desc">Classification saved to MongoDB. If priority is high, FCM push notification fired to the user's device immediately.</div>
+        <div class="ai-step-tags"><span class="ai-tag">MongoDB</span><span class="ai-tag">FCM</span></div>
+      </div>
+      <div class="ai-step" style="border-right:none">
+        <div class="ai-step-n">STEP 06</div>
+        <div class="ai-step-title">Daily summary</div>
+        <div class="ai-step-desc">APScheduler runs at 8 PM. Fetches all today's high-priority items, sends to gpt-4o for a 3-bullet digest stored as a Summary doc.</div>
+        <div class="ai-step-tags"><span class="ai-tag">gpt-4o</span><span class="ai-tag">APScheduler</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API ENDPOINTS -->
+  <section id="api">
+    <div class="section-head">
+      <span class="section-num">06</span>
+      <h2>API endpoints</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="api-list">
+      <div class="api-row"><span class="api-method m-post">POST</span><span class="api-path">/api/messages/ingest</span><span class="api-desc">Receive raw message from WA service</span><span class="api-service">FastAPI</span></div>
+      <div class="api-row"><span class="api-method m-get">GET</span><span class="api-path">/api/messages/important</span><span class="api-desc">Return high/medium priority feed for user</span><span class="api-service">FastAPI</span></div>
+      <div class="api-row"><span class="api-method m-get">GET</span><span class="api-path">/api/ai/summary?user_id&date</span><span class="api-desc">Fetch or trigger daily AI digest</span><span class="api-service">FastAPI</span></div>
+      <div class="api-row"><span class="api-method m-post">POST</span><span class="api-path">/api/users/register</span><span class="api-desc">Create new user with phone number</span><span class="api-service">FastAPI</span></div>
+      <div class="api-row"><span class="api-method m-get">GET</span><span class="api-path">/api/users/:id</span><span class="api-desc">Fetch user profile and preferences</span><span class="api-service">FastAPI</span></div>
+      <div class="api-row"><span class="api-method m-put">PUT</span><span class="api-path">/api/users/:id/preferences</span><span class="api-desc">Update category filter preferences</span><span class="api-service">FastAPI</span></div>
+      <div class="api-row"><span class="api-method m-put">PUT</span><span class="api-path">/api/users/:id/groups</span><span class="api-desc">Save selected WA groups to monitor</span><span class="api-service">FastAPI</span></div>
+      <div class="api-row"><span class="api-method m-get">GET</span><span class="api-path">/qr</span><span class="api-desc">Get current QR string for WA login</span><span class="api-service">Node :3001</span></div>
+      <div class="api-row"><span class="api-method m-get">GET</span><span class="api-path">/groups</span><span class="api-desc">List all synced WA groups</span><span class="api-service">Node :3001</span></div>
+      <div class="api-row"><span class="api-method m-post">POST</span><span class="api-path">/connect</span><span class="api-desc">Initiate Baileys socket connection</span><span class="api-service">Node :3001</span></div>
+    </div>
+  </section>
+
+  <!-- DB SCHEMA -->
+  <section id="db">
+    <div class="section-head">
+      <span class="section-num">07</span>
+      <h2>MongoDB schema</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="schema-grid">
+      <div class="schema-card">
+        <div class="schema-head" style="color:var(--coral)">messages <span class="coll-badge">collection</span></div>
+        <div class="schema-fields">
+          <div class="schema-field"><span class="sf-name">_id</span><span class="sf-type">ObjectId</span><span class="sf-note">PK</span></div>
+          <div class="schema-field"><span class="sf-name">group_id</span><span class="sf-type">String</span><span class="sf-note">WA JID</span></div>
+          <div class="schema-field"><span class="sf-name">sender</span><span class="sf-type">String</span><span class="sf-note">participant JID</span></div>
+          <div class="schema-field"><span class="sf-name">text</span><span class="sf-type">String</span></div>
+          <div class="schema-field"><span class="sf-name">timestamp</span><span class="sf-type">DateTime</span></div>
+          <div class="schema-field"><span class="sf-name">is_processed</span><span class="sf-type">Boolean</span><span class="sf-note">default false</span></div>
+        </div>
+      </div>
+      <div class="schema-card">
+        <div class="schema-head" style="color:var(--purple)">classifications <span class="coll-badge">collection</span></div>
+        <div class="schema-fields">
+          <div class="schema-field"><span class="sf-name">_id</span><span class="sf-type">ObjectId</span><span class="sf-note">PK</span></div>
+          <div class="schema-field"><span class="sf-name">message_id</span><span class="sf-type">String</span><span class="sf-note">FK → messages</span></div>
+          <div class="schema-field"><span class="sf-name">priority</span><span class="sf-type">String</span><span class="sf-note">high/medium/low</span></div>
+          <div class="schema-field"><span class="sf-name">category</span><span class="sf-type">String</span><span class="sf-note">Assignment/Exam…</span></div>
+          <div class="schema-field"><span class="sf-name">urgency_score</span><span class="sf-type">Float</span><span class="sf-note">0.0 – 1.0</span></div>
+          <div class="schema-field"><span class="sf-name">deadline_detected</span><span class="sf-type">Boolean</span></div>
+          <div class="schema-field"><span class="sf-name">action_required</span><span class="sf-type">Boolean</span></div>
+          <div class="schema-field"><span class="sf-name">keywords_found</span><span class="sf-type">Array</span></div>
+        </div>
+      </div>
+      <div class="schema-card">
+        <div class="schema-head" style="color:var(--teal)">users <span class="coll-badge">collection</span></div>
+        <div class="schema-fields">
+          <div class="schema-field"><span class="sf-name">_id</span><span class="sf-type">ObjectId</span><span class="sf-note">PK</span></div>
+          <div class="schema-field"><span class="sf-name">phone</span><span class="sf-type">String</span><span class="sf-note">unique</span></div>
+          <div class="schema-field"><span class="sf-name">fcm_token</span><span class="sf-type">String</span><span class="sf-note">push token</span></div>
+          <div class="schema-field"><span class="sf-name">synced_groups</span><span class="sf-type">Array</span><span class="sf-note">WA JIDs</span></div>
+          <div class="schema-field"><span class="sf-name">preferences</span><span class="sf-type">Object</span><span class="sf-note">assignments, exams…</span></div>
+          <div class="schema-field"><span class="sf-name">created_at</span><span class="sf-type">DateTime</span></div>
+        </div>
+      </div>
+      <div class="schema-card">
+        <div class="schema-head" style="color:var(--amber)">summaries <span class="coll-badge">collection</span></div>
+        <div class="schema-fields">
+          <div class="schema-field"><span class="sf-name">_id</span><span class="sf-type">ObjectId</span><span class="sf-note">PK</span></div>
+          <div class="schema-field"><span class="sf-name">user_id</span><span class="sf-type">String</span><span class="sf-note">FK → users</span></div>
+          <div class="schema-field"><span class="sf-name">date</span><span class="sf-type">String</span><span class="sf-note">YYYY-MM-DD</span></div>
+          <div class="schema-field"><span class="sf-name">items</span><span class="sf-type">Array</span><span class="sf-note">bullet strings</span></div>
+          <div class="schema-field"><span class="sf-name">generated_at</span><span class="sf-type">DateTime</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECH STACK -->
+  <section id="stack">
+    <div class="section-head">
+      <span class="section-num">08</span>
+      <h2>Technology stack</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="stack-grid">
+      <div class="stack-card">
+        <div class="stack-cat">Frontend</div>
+        <div class="stack-items">
+          <div class="stack-item"><div class="stack-dot" style="background:var(--purple)"></div><span class="stack-name">React Native</span><span class="stack-note">0.73+</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--purple)"></div><span class="stack-name">NativeWind</span><span class="stack-note">Tailwind</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--purple)"></div><span class="stack-name">React Navigation</span><span class="stack-note">stack</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--purple)"></div><span class="stack-name">Zustand</span><span class="stack-note">state</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--purple)"></div><span class="stack-name">Axios</span><span class="stack-note">http client</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--purple)"></div><span class="stack-name">react-native-qrcode-svg</span></div>
+        </div>
+      </div>
+      <div class="stack-card">
+        <div class="stack-cat">Backend</div>
+        <div class="stack-items">
+          <div class="stack-item"><div class="stack-dot" style="background:var(--teal)"></div><span class="stack-name">FastAPI</span><span class="stack-note">Python</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--teal)"></div><span class="stack-name">Beanie ODM</span><span class="stack-note">MongoDB</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--teal)"></div><span class="stack-name">Motor</span><span class="stack-note">async driver</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--teal)"></div><span class="stack-name">Pydantic</span><span class="stack-note">validation</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--teal)"></div><span class="stack-name">APScheduler</span><span class="stack-note">daily jobs</span></div>
+        </div>
+      </div>
+      <div class="stack-card">
+        <div class="stack-cat">WhatsApp service</div>
+        <div class="stack-items">
+          <div class="stack-item"><div class="stack-dot" style="background:var(--green)"></div><span class="stack-name">Baileys</span><span class="stack-note">WA Web</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--green)"></div><span class="stack-name">Express</span><span class="stack-note">:3001</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--green)"></div><span class="stack-name">Axios</span><span class="stack-note">forward to API</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--green)"></div><span class="stack-name">Node.js</span><span class="stack-note">18+</span></div>
+        </div>
+      </div>
+      <div class="stack-card">
+        <div class="stack-cat">AI / NLP</div>
+        <div class="stack-items">
+          <div class="stack-item"><div class="stack-dot" style="background:var(--amber)"></div><span class="stack-name">OpenAI gpt-4o-mini</span><span class="stack-note">classify</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--amber)"></div><span class="stack-name">OpenAI gpt-4o</span><span class="stack-note">summarize</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--amber)"></div><span class="stack-name">LangChain</span><span class="stack-note">chains</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--amber)"></div><span class="stack-name">SentenceTransformers</span><span class="stack-note">embeddings</span></div>
+        </div>
+      </div>
+      <div class="stack-card">
+        <div class="stack-cat">Data & infra</div>
+        <div class="stack-items">
+          <div class="stack-item"><div class="stack-dot" style="background:var(--coral)"></div><span class="stack-name">MongoDB</span><span class="stack-note">Atlas / local</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--coral)"></div><span class="stack-name">FCM</span><span class="stack-note">push (Android)</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--coral)"></div><span class="stack-name">Expo Push</span><span class="stack-note">cross-platform</span></div>
+          <div class="stack-item"><div class="stack-dot" style="background:var(--coral)"></div><span class="stack-name">Docker</span><span class="stack-note">deployment</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHASES -->
+  <section id="phases">
+    <div class="section-head">
+      <span class="section-num">09</span>
+      <h2>Development timeline</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="phase-list">
+      <div class="phase-item">
+        <div class="phase-dot pdot-green"></div>
+        <div class="phase-left"><div class="phase-week">Week 1–2</div><div class="phase-num">01</div></div>
+        <div class="phase-right">
+          <div class="phase-title">WhatsApp service — WA connection & message forwarding</div>
+          <div style="font-size:13px;color:var(--muted)">Set up Baileys socket, QR auth flow, messages.upsert listener, group filtering. Forward raw messages to FastAPI via POST. Test with real groups.</div>
+          <div class="phase-tasks"><span class="ptask">Baileys setup</span><span class="ptask">QR endpoint</span><span class="ptask">group listener</span><span class="ptask">Express :3001</span><span class="ptask">forward to FastAPI</span></div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot pdot-teal"></div>
+        <div class="phase-left"><div class="phase-week">Week 2–3</div><div class="phase-num">02</div></div>
+        <div class="phase-right">
+          <div class="phase-title">Backend models + FastAPI skeleton</div>
+          <div style="font-size:13px;color:var(--muted)">Define all Beanie document models. Set up FastAPI with Motor async MongoDB connection. Implement /ingest endpoint with background task stub.</div>
+          <div class="phase-tasks"><span class="ptask">Message model</span><span class="ptask">Classification model</span><span class="ptask">User model</span><span class="ptask">FastAPI init</span><span class="ptask">/ingest route</span></div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot pdot-amber"></div>
+        <div class="phase-left"><div class="phase-week">Week 3–4</div><div class="phase-num">03</div></div>
+        <div class="phase-right">
+          <div class="phase-title">AI classification service</div>
+          <div style="font-size:13px;color:var(--muted)">Build keyword pre-filter, OpenAI classify_message() with strict JSON prompt, store Classification docs, unit test with sample messages from real groups.</div>
+          <div class="phase-tasks"><span class="ptask">keyword_service</span><span class="ptask">ai_service</span><span class="ptask">OpenAI JSON mode</span><span class="ptask">background tasks</span><span class="ptask">unit tests</span></div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot pdot-purple"></div>
+        <div class="phase-left"><div class="phase-week">Week 4–5</div><div class="phase-num">04</div></div>
+        <div class="phase-right">
+          <div class="phase-title">React Native frontend — dashboard & auth</div>
+          <div style="font-size:13px;color:var(--muted)">Build SplashScreen, AuthScreen (QR render + polling), DashboardScreen with MessageCard, SummaryBanner, FilterBar. Wire to API service layer.</div>
+          <div class="phase-tasks"><span class="ptask">AuthScreen</span><span class="ptask">DashboardScreen</span><span class="ptask">MessageCard</span><span class="ptask">SummaryBanner</span><span class="ptask">api.ts</span></div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot pdot-coral"></div>
+        <div class="phase-left"><div class="phase-week">Week 5–6</div><div class="phase-num">05</div></div>
+        <div class="phase-right">
+          <div class="phase-title">Preferences, notifications, group sync</div>
+          <div style="font-size:13px;color:var(--muted)">GroupSelectScreen, PreferencesScreen toggles, Expo Push / FCM token registration, push trigger on high-priority classification, User preferences saved to backend.</div>
+          <div class="phase-tasks"><span class="ptask">GroupSelectScreen</span><span class="ptask">PreferencesScreen</span><span class="ptask">FCM push</span><span class="ptask">Zustand stores</span><span class="ptask">PUT /preferences</span></div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot pdot-blue"></div>
+        <div class="phase-left"><div class="phase-week">Week 6–7</div><div class="phase-num">06</div></div>
+        <div class="phase-right">
+          <div class="phase-title">Daily summary scheduler + polish + testing</div>
+          <div style="font-size:13px;color:var(--muted)">APScheduler daily job at 8 PM, gpt-4o summarization, Summary doc storage, display in SummaryBanner. End-to-end testing with real WhatsApp groups. Docker deployment.</div>
+          <div class="phase-tasks"><span class="ptask">APScheduler</span><span class="ptask">summarize_updates()</span><span class="ptask">E2E tests</span><span class="ptask">Docker</span><span class="ptask">deploy</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-left"><strong>PriorityPing</strong> — MVC project blueprint · 3 services · 6 screens · 10 API routes · 4 MongoDB collections</div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>View</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div>Controller</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--coral)"></div>Model</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>Service</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>WA / External</div>
+  </div>
+</footer>
+
+<script>
+  const navLinks = document.querySelectorAll('nav a');
+  const sections = document.querySelectorAll('main section');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const link = document.querySelector(`nav a[href="#${e.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+  sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
