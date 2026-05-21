@@ -64,6 +64,68 @@ export default function DashboardScreen() {
   const [selectedMessage, setSelectedMessage] = useState<MessageClassification | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showAllGroups, setShowAllGroups] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+
+  const toggleGroupExpanded = (groupId: string) => {
+    setExpandedGroups((prev) => ({
+      ...prev,
+      [groupId]: prev[groupId] === false ? true : false,
+    }));
+  };
+
+  // ── Browser History API integration ─────────────────────────────────────────
+  // Navigate INTO a group: push a history entry so browser back works
+  const navigateToGroup = (grp: WAGroup) => {
+    setActiveGroup(grp);
+    setSelectedMessage(null);
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.history.pushState({ groupId: grp.id, groupName: grp.name }, '', `?group=${encodeURIComponent(grp.id)}`);
+    }
+  };
+
+  // Navigate BACK to group list: let the browser history drive the state change
+  const navigateBack = () => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.history.state?.groupId) {
+      window.history.back(); // triggers popstate → sets state
+    } else {
+      setActiveGroup(null);
+      setSelectedMessage(null);
+    }
+  };
+
+  // Listen to browser back/forward button
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+
+    const handlePopState = (event: PopStateEvent) => {
+      if (event.state?.groupId) {
+        // Navigated forward into a group via browser forward button
+        const grp = groups.find((g) => g.id === event.state.groupId);
+        if (grp) {
+          setActiveGroup(grp);
+        } else {
+          // Group not loaded yet — reconstruct minimal object from state
+          setActiveGroup({ id: event.state.groupId, name: event.state.groupName || 'Group', participantCount: 0, description: '' });
+        }
+        setSelectedMessage(null);
+      } else {
+        // Navigated back to group list
+        setActiveGroup(null);
+        setSelectedMessage(null);
+      }
+    };
+
+    // Restore group from URL on initial load / page refresh
+    const params = new URLSearchParams(window.location.search);
+    const groupIdFromUrl = params.get('group');
+    if (groupIdFromUrl && !activeGroup) {
+      const grp = groups.find((g) => g.id === groupIdFromUrl);
+      if (grp) setActiveGroup(grp);
+    }
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [groups]);
 
   const fetchWAGroups = async () => {
     try {
@@ -100,6 +162,15 @@ export default function DashboardScreen() {
 
   const syncedGroups = groups.filter((g) => user?.synced_groups?.includes(g.id));
 
+
+  // Show ALL groups that have messages OR are explicitly synced (whichever is broader)
+  const groupIdsWithMessages = Array.from(new Set(messages.map((m) => m.group_id)));
+  const sidebarGroups: WAGroup[] = [
+    ...groups.filter((g) => groupIdsWithMessages.includes(g.id) || user?.synced_groups?.includes(g.id)),
+    ...groupIdsWithMessages
+      .filter((gid) => !groups.find((g) => g.id === gid))
+      .map((gid) => ({ id: gid, name: `Group (${gid.slice(-4)})`, participantCount: 0, description: "" })),
+  ];
   const getAlertsCountForGroup = (groupId: string) => {
     return messages.filter(
       (m) => m.group_id === groupId && (m.priority === 'high' || m.priority === 'medium')
@@ -174,7 +245,7 @@ export default function DashboardScreen() {
           style={[styles.sidebarItem, isActive && styles.sidebarItemActive]}
           onPress={() => {
             setSelectedMenu(id);
-            setActiveGroup(null);
+            if (activeGroup) navigateBack();
             setSelectedMessage(null);
           }}
           activeOpacity={0.7}
@@ -225,6 +296,19 @@ export default function DashboardScreen() {
             </LinearGradient>
           </TouchableOpacity>
 
+          {/* Manage Groups Button */}
+          <TouchableOpacity
+            style={styles.manageGroupsButton}
+            onPress={() => navigation.navigate('GroupSelect')}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="people-outline" size={16} color={Colors.green} style={{ marginRight: 8 }} />
+            <Text style={styles.manageGroupsText}>Manage Groups</Text>
+            <View style={styles.manageGroupsPlusBadge}>
+              <Ionicons name="add" size={14} color={Colors.green} />
+            </View>
+          </TouchableOpacity>
+
           <ScrollView style={styles.sidebarMenu} showsVerticalScrollIndicator={false}>
             <Text style={styles.sidebarSectionHeading}>MAIN</Text>
             {renderSidebarItem('dashboard', 'Dashboard', 'home-outline')}
@@ -244,7 +328,7 @@ export default function DashboardScreen() {
               </TouchableOpacity>
             </View>
 
-            {syncedGroups.slice(0, showAllGroups ? undefined : 5).map((g) => {
+            {sidebarGroups.slice(0, showAllGroups ? undefined : 5).map((g) => {
               const count = getAlertsCountForGroup(g.id);
               const isGroupActive = activeGroup?.id === g.id;
               return (
@@ -252,8 +336,7 @@ export default function DashboardScreen() {
                   key={g.id}
                   style={[styles.sidebarGroupItem, isGroupActive && styles.sidebarGroupActive]}
                   onPress={() => {
-                    setActiveGroup(g);
-                    setSelectedMessage(null);
+                    navigateToGroup(g);
                   }}
                   activeOpacity={0.7}
                 >
@@ -270,7 +353,7 @@ export default function DashboardScreen() {
               );
             })}
             
-            {syncedGroups.length > 5 && (
+            {sidebarGroups.length > 5 && (
               <TouchableOpacity 
                 style={styles.moreGroupsToggle} 
                 onPress={() => setShowAllGroups(!showAllGroups)}
@@ -412,120 +495,189 @@ export default function DashboardScreen() {
               
               {/* CENTER MESSAGE FEED */}
               <View style={styles.feedColumn}>
-                <View style={styles.feedHeader}>
-                  <View>
-                    <Text style={styles.feedTitle}>
-                      {activeGroup ? activeGroup.name : 'Important Messages'}
-                    </Text>
-                    <Text style={styles.feedSubtitle}>Filtered by AI • Showing only what matters</Text>
-                  </View>
-                  
-                  {/* Pills filter bar */}
-                  <View style={styles.pillsRow}>
-                    {['all', 'unread', 'deadlines', 'urgent'].map((f) => {
-                      const isPillActive = filter === f;
-                      return (
-                        <TouchableOpacity
-                          key={f}
-                          style={[styles.pillButton, isPillActive && styles.pillActive]}
-                          onPress={() => setFilter(f as any)}
-                        >
-                          <Text style={[styles.pillText, isPillActive && styles.pillTextActive]}>
-                            {f.charAt(0).toUpperCase() + f.slice(1)}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                    <TouchableOpacity style={styles.feedSortButton}>
-                      <Ionicons name="options-outline" size={16} color={Colors.textMuted} />
-                    </TouchableOpacity>
-                  </View>
-                </View>
 
-                {desktopFilteredMessages.length === 0 ? (
-                  <View style={styles.desktopEmptyContainer}>
-                    <Text style={styles.desktopEmptyIcon}>🎉</Text>
-                    <Text style={styles.desktopEmptyTitle}>Clear & Caught Up!</Text>
-                    <Text style={styles.desktopEmptyText}>No important priority notifications match this filter.</Text>
-                  </View>
-                ) : (
-                  <View style={styles.feedList}>
-                    {desktopFilteredMessages.map((m) => {
-                      const isActive = activeMsg?.id === m.id;
-                      const priorityColor = PriorityColors[m.priority] || Colors.textMuted;
-                      const categoryColor = CategoryColors[m.category] || Colors.textMuted;
-                      const grp = groups.find((g) => g.id === m.group_id);
-                      const timeStr = dayjs.unix(m.timestamp).format('hh:mm A');
+                {/* ── NO GROUP SELECTED: Group Directory ── */}
+                {!activeGroup ? (
+                  <>
+                    <View style={styles.feedHeader}>
+                      <View>
+                        <Text style={styles.feedTitle}>Groups</Text>
+                        <Text style={styles.feedSubtitle}>Tap a group to view its important messages</Text>
+                      </View>
+                    </View>
 
-                      return (
-                        <TouchableOpacity
-                          key={m.id}
-                          style={[styles.desktopCard, isActive && styles.desktopCardActive]}
-                          onPress={() => setSelectedMessage(m)}
-                          activeOpacity={0.8}
-                        >
-                          {/* Colored priority left bar */}
-                          <View style={[styles.cardLeftStrip, { backgroundColor: priorityColor }]} />
-                          
-                          <View style={styles.desktopCardMain}>
-                            <View style={styles.desktopCardHeader}>
-                              <View style={styles.desktopCardHeaderLeft}>
-                                <View style={[styles.categoryIconCircle, { backgroundColor: `${categoryColor}18` }]}>
-                                  <Text style={styles.categoryIconCircleText}>{CATEGORY_ICONS[m.category] || '💬'}</Text>
-                                </View>
-                                <View style={[styles.desktopBadge, { backgroundColor: `${priorityColor}18`, borderColor: `${priorityColor}30` }]}>
-                                  <Text style={[styles.desktopBadgeText, { color: priorityColor }]}>
-                                    {m.priority.toUpperCase()}
-                                  </Text>
-                                </View>
-                                <Text style={styles.cardGroupLabel} numberOfLines={1}>
-                                  {grp ? grp.name : 'Unknown Group'}
-                                </Text>
-                              </View>
-                              <View style={styles.desktopCardHeaderRight}>
-                                <Text style={styles.cardTimeText}>{timeStr}</Text>
-                                <View style={styles.cardActiveDot} />
-                              </View>
-                            </View>
-
-                            <Text style={styles.cardDescText} numberOfLines={2}>{m.text}</Text>
-
-                            <View style={styles.cardFooterRow}>
-                              {m.deadline_detected ? (
-                                <View style={[styles.footerMetaBadge, { backgroundColor: 'rgba(248,113,113,0.08)' }]}>
-                                  <Text style={styles.footerMetaBadgeTextGold}>
-                                    Deadline • Due: {dayjs.unix(m.timestamp + 86400).format('MMM DD, hh:mm A')}
-                                  </Text>
-                                </View>
-                              ) : (
-                                <View style={[styles.footerMetaBadge, { backgroundColor: 'rgba(255,255,255,0.03)' }]}>
-                                  <Text style={styles.footerMetaBadgeText}>{m.category.toUpperCase()}</Text>
-                                </View>
-                              )}
-
-                              <View style={styles.cardFooterActions}>
-                                <TouchableOpacity 
-                                  style={styles.cardFooterActionBtn}
-                                  onPress={() => handleOpenWhatsApp(m.group_id)}
-                                >
-                                  <Ionicons name="logo-whatsapp" size={14} color={Colors.green} />
-                                </TouchableOpacity>
-                                <TouchableOpacity style={styles.cardFooterActionBtn}>
-                                  <Ionicons name="ellipsis-vertical" size={14} color={Colors.textMuted} />
-                                </TouchableOpacity>
-                              </View>
-                            </View>
+                    {(() => {
+                      const allGroupIds = Array.from(new Set(messages.map((m) => m.group_id)));
+                      if (allGroupIds.length === 0) {
+                        return (
+                          <View style={styles.desktopEmptyContainer}>
+                            <Text style={styles.desktopEmptyIcon}>📡</Text>
+                            <Text style={styles.desktopEmptyTitle}>No Messages Yet</Text>
+                            <Text style={styles.desktopEmptyText}>Connect WhatsApp and select groups to monitor.</Text>
                           </View>
-                        </TouchableOpacity>
+                        );
+                      }
+                      return (
+                        <View style={styles.feedList}>
+                          {allGroupIds.map((groupId) => {
+                            const grp = groups.find((g) => g.id === groupId);
+                            const grpMsgs = messages.filter((m) => m.group_id === groupId && (m.priority === 'high' || m.priority === 'medium'));
+                            const grpName = grp ? grp.name : 'Unknown Group';
+                            const initials = getGroupInitials(grpName);
+                            const highCount = grpMsgs.filter((m) => m.priority === 'high').length;
+
+                            return (
+                              <TouchableOpacity
+                                key={groupId}
+                                style={styles.groupNavCard}
+                                onPress={() => { navigateToGroup(grp || { id: groupId, name: grpName, participantCount: 0, description: '' }); }}
+                                activeOpacity={0.75}
+                              >
+                                <View style={[styles.groupNavStrip, { backgroundColor: highCount > 0 ? '#ef4444' : '#22c55e' }]} />
+                                <View style={styles.groupNavAvatar}>
+                                  <Text style={styles.groupNavAvatarText}>{initials}</Text>
+                                </View>
+                                <View style={styles.groupNavInfo}>
+                                  <Text style={styles.groupNavName} numberOfLines={1}>{grpName}</Text>
+                                  <Text style={styles.groupNavSub}>
+                                    {grpMsgs.length} priority {grpMsgs.length === 1 ? 'alert' : 'alerts'}
+                                    {highCount > 0 ? ` • ${highCount} urgent` : ''}
+                                  </Text>
+                                </View>
+                                <View style={styles.groupNavRight}>
+                                  <View style={[styles.groupNavBadge, highCount > 0 && styles.groupNavBadgeUrgent]}>
+                                    <Text style={styles.groupNavBadgeText}>{grpMsgs.length}</Text>
+                                  </View>
+                                  <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} style={{ marginLeft: 8 }} />
+                                </View>
+                              </TouchableOpacity>
+                            );
+                          })}
+                        </View>
                       );
-                    })}
-                  </View>
+                    })()}
+                  </>
+                ) : (
+                  /* ── GROUP SELECTED: Breadcrumb + Message List ── */
+                  <>
+                    <View style={styles.feedHeader}>
+                      <View style={styles.feedHeaderLeft}>
+                        <TouchableOpacity
+                          style={styles.feedBackBtn}
+                          onPress={() => navigateBack()}
+                          activeOpacity={0.7}
+                        >
+                          <Ionicons name="arrow-back" size={16} color={Colors.green} />
+                        </TouchableOpacity>
+                        <View>
+                          <View style={styles.feedBreadcrumb}>
+                            <TouchableOpacity onPress={() => navigateBack()}>
+                              <Text style={styles.feedBreadcrumbRoot}>Groups</Text>
+                            </TouchableOpacity>
+                            <Ionicons name="chevron-forward" size={12} color={Colors.textMuted} style={{ marginHorizontal: 4 }} />
+                            <Text style={styles.feedTitle}>{activeGroup.name}</Text>
+                          </View>
+                          <Text style={styles.feedSubtitle}>
+                            {desktopFilteredMessages.length} important {desktopFilteredMessages.length === 1 ? 'message' : 'messages'} • Filtered by AI
+                          </Text>
+                        </View>
+                      </View>
+
+                      <View style={styles.pillsRow}>
+                        {['all', 'unread', 'deadlines', 'urgent'].map((f) => {
+                          const isPillActive = filter === f;
+                          return (
+                            <TouchableOpacity
+                              key={f}
+                              style={[styles.pillButton, isPillActive && styles.pillActive]}
+                              onPress={() => setFilter(f as any)}
+                            >
+                              <Text style={[styles.pillText, isPillActive && styles.pillTextActive]}>
+                                {f.charAt(0).toUpperCase() + f.slice(1)}
+                              </Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                        <TouchableOpacity style={styles.feedSortButton}>
+                          <Ionicons name="options-outline" size={16} color={Colors.textMuted} />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+
+                    {desktopFilteredMessages.length === 0 ? (
+                      <View style={styles.desktopEmptyContainer}>
+                        <Text style={styles.desktopEmptyIcon}>🎉</Text>
+                        <Text style={styles.desktopEmptyTitle}>All Clear!</Text>
+                        <Text style={styles.desktopEmptyText}>No important messages in {activeGroup.name} for this filter.</Text>
+                      </View>
+                    ) : (
+                      <View style={styles.feedList}>
+                        {desktopFilteredMessages.map((m) => {
+                          const isActive = activeMsg?.id === m.id;
+                          const priorityColor = PriorityColors[m.priority] || Colors.textMuted;
+                          const categoryColor = CategoryColors[m.category] || Colors.textMuted;
+                          const timeStr = dayjs.unix(m.timestamp).format('hh:mm A');
+
+                          return (
+                            <TouchableOpacity
+                              key={m.id}
+                              style={[styles.desktopCard, isActive && styles.desktopCardActive]}
+                              onPress={() => setSelectedMessage(m)}
+                              activeOpacity={0.8}
+                            >
+                              <View style={[styles.cardLeftStrip, { backgroundColor: priorityColor }]} />
+                              <View style={styles.desktopCardMain}>
+                                <View style={styles.desktopCardHeader}>
+                                  <View style={styles.desktopCardHeaderLeft}>
+                                    <View style={[styles.categoryIconCircle, { backgroundColor: `${categoryColor}18` }]}>
+                                      <Text style={styles.categoryIconCircleText}>{CATEGORY_ICONS[m.category] || '💬'}</Text>
+                                    </View>
+                                    <View style={[styles.desktopBadge, { backgroundColor: `${priorityColor}18`, borderColor: `${priorityColor}30` }]}>
+                                      <Text style={[styles.desktopBadgeText, { color: priorityColor }]}>
+                                        {m.priority.toUpperCase()}
+                                      </Text>
+                                    </View>
+                                  </View>
+                                  <View style={styles.desktopCardHeaderRight}>
+                                    <Text style={styles.cardTimeText}>{timeStr}</Text>
+                                    <View style={styles.cardActiveDot} />
+                                  </View>
+                                </View>
+
+                                <Text style={styles.cardDescText} numberOfLines={2}>{m.text}</Text>
+
+                                <View style={styles.cardFooterRow}>
+                                  {m.deadline_detected ? (
+                                    <View style={[styles.footerMetaBadge, { backgroundColor: 'rgba(248,113,113,0.08)' }]}>
+                                      <Text style={styles.footerMetaBadgeTextGold}>
+                                        Deadline • Due: {dayjs.unix(m.timestamp + 86400).format('MMM DD, hh:mm A')}
+                                      </Text>
+                                    </View>
+                                  ) : (
+                                    <View style={[styles.footerMetaBadge, { backgroundColor: 'rgba(255,255,255,0.03)' }]}>
+                                      <Text style={styles.footerMetaBadgeText}>{m.category.toUpperCase()}</Text>
+                                    </View>
+                                  )}
+                                  <View style={styles.cardFooterActions}>
+                                    <TouchableOpacity
+                                      style={styles.cardFooterActionBtn}
+                                      onPress={() => handleOpenWhatsApp(m.group_id)}
+                                    >
+                                      <Ionicons name="logo-whatsapp" size={14} color={Colors.green} />
+                                    </TouchableOpacity>
+                                    <TouchableOpacity style={styles.cardFooterActionBtn}>
+                                      <Ionicons name="ellipsis-vertical" size={14} color={Colors.textMuted} />
+                                    </TouchableOpacity>
+                                  </View>
+                                </View>
+                              </View>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+                    )}
+                  </>
                 )}
-                
-                <TouchableOpacity style={styles.viewAllImportantBtn}>
-                  <Text style={styles.viewAllImportantBtnText}>View All Important Messages</Text>
-                  <Ionicons name="arrow-forward" size={16} color={Colors.green} style={{ marginLeft: 6 }} />
-                </TouchableOpacity>
               </View>
 
               {/* RIGHT DETAILS PANEL */}
@@ -1847,6 +1999,199 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: Colors.textMuted,
     textAlign: 'center',
+  },
+  groupAccordionContainer: {
+    marginBottom: 16,
+    borderRadius: 14,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(10,13,20,0.5)',
+  },
+  groupAccordionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 16,
+    backgroundColor: 'rgba(16,22,35,0.7)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.04)',
+  },
+  groupAccordionHeaderCollapsed: {
+    borderBottomWidth: 0,
+  },
+  groupAccordionHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  groupAccordionAvatar: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: 'rgba(34,197,94,0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(34,197,94,0.2)',
+  },
+  groupAccordionAvatarText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.green,
+  },
+  groupAccordionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: Colors.white,
+  },
+  groupAccordionSubtitle: {
+    fontSize: 11,
+    color: Colors.textMuted,
+    marginTop: 2,
+  },
+  groupAccordionHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  groupAccordionBadge: {
+    backgroundColor: 'rgba(34,197,94,0.15)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(34,197,94,0.3)',
+  },
+  groupAccordionBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: Colors.green,
+  },
+  groupAccordionContent: {
+    padding: 12,
+    gap: 10,
+    backgroundColor: 'rgba(7,9,14,0.4)',
+  },
+  feedHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  feedBackBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: 'rgba(34,197,94,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(34,197,94,0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  feedBreadcrumb: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  feedBreadcrumbRoot: {
+    fontSize: 14,
+    color: Colors.green,
+    fontWeight: '500',
+  },
+  groupNavCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(16,22,35,0.45)',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+    overflow: 'hidden',
+  },
+  groupNavStrip: {
+    width: 4,
+    alignSelf: 'stretch',
+  },
+  groupNavAvatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 11,
+    backgroundColor: 'rgba(34,197,94,0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(34,197,94,0.2)',
+    marginHorizontal: 14,
+    marginVertical: 14,
+  },
+  groupNavAvatarText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: Colors.green,
+    letterSpacing: 0.5,
+  },
+  groupNavInfo: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  groupNavName: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: Colors.white,
+    marginBottom: 4,
+  },
+  groupNavSub: {
+    fontSize: 12,
+    color: Colors.textMuted,
+  },
+  groupNavRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingRight: 16,
+  },
+  groupNavBadge: {
+    backgroundColor: 'rgba(34,197,94,0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(34,197,94,0.3)',
+    borderRadius: 7,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    minWidth: 28,
+    alignItems: 'center',
+  },
+  groupNavBadgeUrgent: {
+    backgroundColor: 'rgba(239,68,68,0.15)',
+    borderColor: 'rgba(239,68,68,0.3)',
+  },
+  groupNavBadgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: Colors.green,
+  },
+  manageGroupsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(34,197,94,0.25)',
+    backgroundColor: 'rgba(34,197,94,0.06)',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginBottom: 16,
+  },
+  manageGroupsText: {
+    flex: 1,
+    color: Colors.green,
+    fontWeight: '600',
+    fontSize: 13,
+  },
+  manageGroupsPlusBadge: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    backgroundColor: 'rgba(34,197,94,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(34,197,94,0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 
