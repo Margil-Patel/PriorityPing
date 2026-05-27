@@ -18,7 +18,7 @@ async def connect_db():
         database=db,
         document_models=[Message, Classification, User, Summary],
     )
-    print(f"✅ Connected to MongoDB: {mongo_uri}")
+    print(f"[OK] Connected to MongoDB: {mongo_uri}")
 
 
 async def close_db():
@@ -26,4 +26,4 @@ async def close_db():
     global client
     if client:
         client.close()
-        print("🔴 MongoDB connection closed")
+        print("[Closed] MongoDB connection closed")

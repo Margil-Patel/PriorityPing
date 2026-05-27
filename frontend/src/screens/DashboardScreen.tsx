@@ -46,6 +46,8 @@ export default function DashboardScreen() {
     messages,
     fetchMessages, 
     fetchSummary, 
+    generateSummary,
+    silentFetch,
     filteredMessages, 
     filter, 
     setFilter, 
@@ -58,6 +60,13 @@ export default function DashboardScreen() {
   const [groups, setGroups] = useState<WAGroup[]>([]);
   const [isLoadingGroups, setIsLoadingGroups] = useState(true);
   const [activeGroup, setActiveGroup] = useState<WAGroup | null>(null);
+
+  // Dynamically computed counts based on active messages
+  const importantCount = messages.filter((m) => m.priority === 'high' || m.priority === 'medium').length;
+  const deadlinesCount = messages.filter((m) => m.deadline_detected).length;
+  const eventsCount = messages.filter((m) => m.category === 'events' || m.category === 'placements').length;
+  const urgentCount = messages.filter((m) => m.priority === 'high').length;
+  const unreadCount = messages.filter((m) => m.priority !== 'low').length;
   
   // Desktop specific states
   const [selectedMenu, setSelectedMenu] = useState<'dashboard' | 'important' | 'deadlines' | 'events' | 'urgent' | 'unread' | 'summaries'>('dashboard');
@@ -146,9 +155,18 @@ export default function DashboardScreen() {
     }
   }, [userId]);
 
+  // Periodic background polling (every 5 seconds) to fetch new classified messages
+  useEffect(() => {
+    if (!userId) return;
+    const interval = setInterval(() => {
+      silentFetch();
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [userId, silentFetch]);
+
   const handleGenerateSummary = () => {
     if (userId) {
-      fetchSummary(userId);
+      generateSummary(userId);
     }
   };
 
@@ -312,11 +330,11 @@ export default function DashboardScreen() {
           <ScrollView style={styles.sidebarMenu} showsVerticalScrollIndicator={false}>
             <Text style={styles.sidebarSectionHeading}>MAIN</Text>
             {renderSidebarItem('dashboard', 'Dashboard', 'home-outline')}
-            {renderSidebarItem('important', 'Important', 'alert-circle-outline', 12)}
-            {renderSidebarItem('deadlines', 'Deadlines', 'calendar-outline', 5)}
-            {renderSidebarItem('events', 'Events', 'calendar-number-outline', 3)}
-            {renderSidebarItem('urgent', 'Urgent', 'flash-outline', 2)}
-            {renderSidebarItem('unread', 'Unread', 'mail-outline', 8)}
+            {renderSidebarItem('important', 'Important', 'alert-circle-outline', importantCount)}
+            {renderSidebarItem('deadlines', 'Deadlines', 'calendar-outline', deadlinesCount)}
+            {renderSidebarItem('events', 'Events', 'calendar-number-outline', eventsCount)}
+            {renderSidebarItem('urgent', 'Urgent', 'flash-outline', urgentCount)}
+            {renderSidebarItem('unread', 'Unread', 'mail-outline', unreadCount)}
             {renderSidebarItem('summaries', 'Summaries', 'reader-outline')}
 
             <View style={styles.sidebarDivider} />
@@ -432,7 +450,7 @@ export default function DashboardScreen() {
                       <View style={[styles.metricIconBox, { backgroundColor: 'rgba(248,113,113,0.1)' }]}>
                         <Ionicons name="notifications-outline" size={20} color={Colors.high} />
                       </View>
-                      <Text style={styles.metricValue}>12</Text>
+                      <Text style={styles.metricValue}>{importantCount}</Text>
                     </View>
                     <Text style={styles.metricTitle}>Important Today</Text>
                   </View>
@@ -442,7 +460,7 @@ export default function DashboardScreen() {
                       <View style={[styles.metricIconBox, { backgroundColor: 'rgba(251,191,36,0.1)' }]}>
                         <Ionicons name="calendar-outline" size={20} color={Colors.medium} />
                       </View>
-                      <Text style={styles.metricValue}>5</Text>
+                      <Text style={styles.metricValue}>{deadlinesCount}</Text>
                     </View>
                     <Text style={styles.metricTitle}>Deadlines Today</Text>
                   </View>
@@ -452,7 +470,7 @@ export default function DashboardScreen() {
                       <View style={[styles.metricIconBox, { backgroundColor: 'rgba(167,139,250,0.1)' }]}>
                         <Ionicons name="calendar-number-outline" size={20} color={Colors.purple} />
                       </View>
-                      <Text style={styles.metricValue}>3</Text>
+                      <Text style={styles.metricValue}>{eventsCount}</Text>
                     </View>
                     <Text style={styles.metricTitle}>Events Today</Text>
                   </View>
@@ -462,7 +480,7 @@ export default function DashboardScreen() {
                       <View style={[styles.metricIconBox, { backgroundColor: 'rgba(248,113,113,0.1)' }]}>
                         <Ionicons name="flash-outline" size={20} color={Colors.high} />
                       </View>
-                      <Text style={styles.metricValue}>2</Text>
+                      <Text style={styles.metricValue}>{urgentCount}</Text>
                     </View>
                     <Text style={styles.metricTitle}>Urgent Today</Text>
                   </View>
@@ -472,7 +490,7 @@ export default function DashboardScreen() {
                       <View style={[styles.metricIconBox, { backgroundColor: 'rgba(96,165,250,0.1)' }]}>
                         <Ionicons name="mail-outline" size={20} color={Colors.blue} />
                       </View>
-                      <Text style={styles.metricValue}>8</Text>
+                      <Text style={styles.metricValue}>{unreadCount}</Text>
                     </View>
                     <Text style={styles.metricTitle}>Unread Messages</Text>
                   </View>

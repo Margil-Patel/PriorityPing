@@ -26,7 +26,7 @@ async def lifespan(app: FastAPI):
     # Startup
     await connect_db()
     start_scheduler()
-    print("\n🚀 PriorityPing Backend is running!")
+    print("\n[Start] PriorityPing Backend is running!")
     print(f"   Docs: http://localhost:8000/docs\n")
     yield
     # Shutdown

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { MessageClassification, DailySummary, messagesApi, aiApi } from '../services/api';
 
-type FilterType = 'all' | 'high' | 'medium' | 'low';
+type FilterType = 'all' | 'high' | 'medium' | 'low' | 'unread' | 'deadlines' | 'urgent';
 
 interface MessageStore {
   messages: MessageClassification[];
@@ -17,6 +17,7 @@ interface MessageStore {
   fetchMessages: (priority?: string) => Promise<void>;
   silentFetch: () => Promise<boolean>; // returns true if new messages arrived
   fetchSummary: (userId: string) => Promise<void>;
+  generateSummary: (userId: string) => Promise<void>;
   setFilter: (filter: FilterType) => void;
   refresh: () => Promise<void>;
   clearNewMessageFlag: () => void;
@@ -81,6 +82,16 @@ export const useMessageStore = create<MessageStore>((set, get) => ({
     } catch {
       // Summary may not exist yet — ignore 404
       set({ summary: null });
+    }
+  },
+
+  generateSummary: async (userId) => {
+    set({ isLoading: true, error: null });
+    try {
+      const res = await aiApi.generateSummary(userId);
+      set({ summary: res.data, isLoading: false });
+    } catch (e: any) {
+      set({ error: e.message, isLoading: false, summary: null });
     }
   },
 

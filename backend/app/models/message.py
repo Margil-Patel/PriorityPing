@@ -41,6 +41,7 @@ class Classification(Document):
     action_required: bool = False
     keywords_found: List[str] = []
     summary: Optional[str] = None   # Optional one-line summary by AI
+    is_read: bool = False           # Track whether user has read this notification
 
     # Source tracking
     classified_by: str = "ai"       # "ai" | "keyword" | "mock"

@@ -96,7 +96,7 @@ async def main():
         await msg.insert()
         print(f"Inserted {msg.category} message: {msg.text[:50]}...")
 
-    print("✅ Seeding successfully completed!")
+    print("[OK] Seeding successfully completed!")
     client.close()
 
 if __name__ == "__main__":

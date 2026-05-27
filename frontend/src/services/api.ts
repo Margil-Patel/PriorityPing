@@ -17,7 +17,7 @@ const getBases = () => {
   }
   
   // For physical devices, use the host machine's active local IP
-  const hostIp = '10.223.33.82';
+  const hostIp = '10.224.16.254';
   return {
     backend: `http://${hostIp}:8000`,
     wa: `http://${hostIp}:3001`

@@ -90,10 +90,10 @@ def start_scheduler():
         misfire_grace_time=3600,
     )
     scheduler.start()
-    print("✅ APScheduler started — daily summary job at 20:00")
+    print("[OK] APScheduler started — daily summary job at 20:00")
 
 
 def stop_scheduler():
     """Gracefully stop the scheduler."""
     scheduler.shutdown(wait=False)
-    print("🔴 APScheduler stopped")
+    print("[Closed] APScheduler stopped")
