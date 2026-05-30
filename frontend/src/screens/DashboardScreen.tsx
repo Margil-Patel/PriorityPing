@@ -54,7 +54,7 @@ export default function DashboardScreen() {
     isRefreshing, 
     refresh,
     summary,
-    isLoading 
+    isLoading
   } = useMessageStore();
 
   const [groups, setGroups] = useState<WAGroup[]>([]);
@@ -67,6 +67,15 @@ export default function DashboardScreen() {
   const eventsCount = messages.filter((m) => m.category === 'events' || m.category === 'placements').length;
   const urgentCount = messages.filter((m) => m.priority === 'high').length;
   const unreadCount = messages.filter((m) => m.priority !== 'low').length;
+
+  // Poll for new messages every 10 seconds silently in the background
+  useEffect(() => {
+    if (!userId) return;
+    const interval = setInterval(() => {
+      silentFetch();
+    }, 10000);
+    return () => clearInterval(interval);
+  }, [userId, silentFetch]);
   
   // Desktop specific states
   const [selectedMenu, setSelectedMenu] = useState<'dashboard' | 'important' | 'deadlines' | 'events' | 'urgent' | 'unread' | 'summaries'>('dashboard');
@@ -228,9 +237,7 @@ export default function DashboardScreen() {
       if (selectedMenu === 'important' && m.priority !== 'high' && m.priority !== 'medium') return false;
       
       // Secondary filter bar selector
-      if (filter === 'unread' && m.priority === 'low') return false;
-      if (filter === 'deadlines' && !m.deadline_detected) return false;
-      if (filter === 'urgent' && m.priority !== 'high') return false;
+      if (filter !== 'all' && m.priority !== filter) return false;
 
       // Group specific filtering
       if (activeGroup && m.group_id !== activeGroup.id) return false;
@@ -874,7 +881,7 @@ export default function DashboardScreen() {
                   onGenerate={handleGenerateSummary} 
                 />
               )}
-              <FilterBar currentFilter={filter} onFilterChange={setFilter} />
+              <FilterBar currentFilter={filter as any} onFilterChange={setFilter as any} />
             </>
           }
           renderItem={({ item }) => <MessageCard item={item} />}
@@ -1426,7 +1433,7 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontSize: 13,
     outlineStyle: 'none',
-  },
+  } as any,
   searchShortcut: {
     fontSize: 10,
     color: Colors.textMuted,

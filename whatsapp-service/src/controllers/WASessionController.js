@@ -112,11 +112,11 @@ export async function connectToWhatsApp() {
 
   // ── Incoming messages ─────────────────────────────────────────────────────
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
-    if (type !== 'notify') return;
+    console.log(`[WA] Received messages.upsert event! type="${type}" count=${messages?.length}`);
 
     for (const msg of messages) {
-      // Skip messages sent by ourselves
-      if (msg.key.fromMe) continue;
+      // Skip messages sent by ourselves (Commented out for testing/demo purposes so you can send messages yourself!)
+      // if (msg.key.fromMe) continue;
       // Skip non-group messages
       if (!msg.key.remoteJid?.endsWith('@g.us')) continue;
 

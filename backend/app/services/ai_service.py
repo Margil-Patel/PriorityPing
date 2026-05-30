@@ -18,11 +18,16 @@ _client: Optional[AsyncOpenAI] = None
 
 def _get_client() -> Optional[AsyncOpenAI]:
     global _client
-    api_key = os.getenv("OPENAI_API_KEY", "")
-    if not api_key or api_key.startswith("sk-your"):
-        return None
     if _client is None:
-        _client = AsyncOpenAI(api_key=api_key)
+        use_ollama = os.getenv("USE_OLLAMA", "false").lower() == "true"
+        if use_ollama:
+            base_url = os.getenv("OLLAMA_BASE_URL", "http://host.docker.internal:11434/v1")
+            _client = AsyncOpenAI(base_url=base_url, api_key="ollama")
+        else:
+            api_key = os.getenv("OPENAI_API_KEY", "")
+            if not api_key or api_key.startswith("sk-your"):
+                return None
+            _client = AsyncOpenAI(api_key=api_key)
     return _client
 
 
@@ -56,21 +61,24 @@ async def classify_message(
     keywords_found: list = [],
 ) -> dict:
     """
-    Classify a message using OpenAI gpt-4o-mini.
-    Falls back to a keyword-based mock if no API key is configured.
+    Classify a message using OpenAI gpt-4o-mini or local Ollama.
+    Falls back to a keyword-based mock if no API key or local model is configured.
     """
     client = _get_client()
 
     if client is None:
-        # ── Mock fallback (no API key) ─────────────────────────────────────
+        # ── Mock fallback (no API key / Ollama) ─────────────────────────────
         return _mock_classify(text, category_hint, keywords_found)
 
     hint_str = f"\nKeyword hint: category='{category_hint}', keywords={keywords_found}" if category_hint else ""
     user_prompt = f"Message text:\n\"\"\"\n{text}\n\"\"\"{hint_str}"
 
+    use_ollama = os.getenv("USE_OLLAMA", "false").lower() == "true"
+    model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b") if use_ollama else "gpt-4o-mini"
+
     try:
         response = await client.chat.completions.create(
-            model="gpt-4o-mini",
+            model=model,
             response_format={"type": "json_object"},
             messages=[
                 {"role": "system", "content": CLASSIFY_SYSTEM},
@@ -114,9 +122,12 @@ async def summarize_updates(items: list[str]) -> list[str]:
         return [f"• {item[:80]}{'...' if len(item) > 80 else ''}" for item in items[:5]]
 
     context = "\n".join([f"- {item}" for item in items])
+    use_ollama = os.getenv("USE_OLLAMA", "false").lower() == "true"
+    model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b") if use_ollama else "gpt-4o"
+
     try:
         response = await client.chat.completions.create(
-            model="gpt-4o",
+            model=model,
             response_format={"type": "json_object"},
             messages=[
                 {"role": "system", "content": SUMMARIZE_SYSTEM},
